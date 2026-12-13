@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "Aqim windows: event listening and the app's own commands",
+  "windows": ["main", "overlay", "alert"],
+  "permissions": ["core:default"]
+}

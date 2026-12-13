@@ -74,6 +74,18 @@ loop:
   - Also emit `prayer://adhan` so the main window can refresh its list.
 - Sunrise is never an adhan; it can get an optional "Fajr time ends" pre-alert.
 
+## Phase 3b: minaret overlay
+
+**Status: implemented** in `src-tauri/src/lib.rs` (MVP of phases 0–3 + this overlay). Run with `npm run dev`; `AQIM_TEST_ADHAN=5` fires a test adhan 5 s after launch.
+
+When the adhan starts, one minaret (no background) grows from the taskbar in 3 tiers (base, shaft, top), each sliding up out of the one below, breathes while the adhan plays, and folds back down (top first) when it ends. Page: `src/overlay.html` + `src/overlay/` (placeholder art `tier-{1,2,3}.svg`, all in the same bottom-aligned 200×800 frame; replace with the final artwork). Open it in a browser for the demo controls.
+
+- `overlay.rs`: on `Adhan`, create window `overlay` (`overlay.html`) at runtime: `transparent`, no decorations, no shadow, always on top, skip taskbar, not focusable (never steals focus), full width × ~60% of the primary monitor **work area**, anchored to its bottom; then `set_ignore_cursor_events(true)` so it is click-through.
+- Events to the page: `overlay://start { prayer, durationMs }`, `overlay://end` (audio finished or Stop pressed), optional `overlay://cursor { x }` (x in −1..1 from `cursor_position()` ~20×/s, since a click-through window gets no mouse events).
+- The page calls `overlay_done` after the exit animation → close the window.
+- Needs `app.withGlobalTauri: true` (the page uses `window.__TAURI__`), and the capability must allow the `overlay` window + `overlay_done`.
+- Settings: "Show minaret animation" on/off. Skip it when a fullscreen app is in the foreground.
+
 ## Phase 4: frontend changes
 
 - Split `scripts.js`: keep rendering; replace `fetch`/`localStorage` with `invoke('get_state')` and `listen('prayer://update')` when `window.__TAURI__` exists, and keep the current web path otherwise, so the page still works in a browser.

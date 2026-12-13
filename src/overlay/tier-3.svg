@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 800" preserveAspectRatio="xMidYMax meet">
+  <!-- Placeholder art, tier 3 (upper shaft, cone, crescent). Bottom tucks behind tier 2 (y > 258). -->
+  <defs>
+    <mask id="crescent">
+      <rect width="200" height="60" fill="#fff"/>
+      <circle cx="105" cy="11" r="8" fill="#000"/>
+    </mask>
+  </defs>
+  <g fill="#18232a">
+    <rect x="74" y="160" width="52" height="112"/>
+    <polygon points="68,164 132,164 100,46"/>
+    <rect x="98" y="26" width="4" height="24"/>
+  </g>
+  <path d="M94 236 v-18 a6 6 0 0 1 12 0 v18 z" fill="#d8b45e" opacity="0.55"/>
+  <circle cx="100" cy="14" r="10" fill="#d8b45e" mask="url(#crescent)"/>
+</svg>

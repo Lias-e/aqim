@@ -15,6 +15,10 @@ const DAYS_TO_FETCH = 7;
 const STORAGE_COORDS = 'aqim:coords';
 const STORAGE_DATA = 'aqim:data';
 
+// Desktop app (Tauri): prayer times are fetched and cached by the Rust core,
+// which also schedules the adhan. In a browser the page fetches them itself.
+const tauri = window.__TAURI__;
+
 // -------------------------------------------------
 // DOM
 // -------------------------------------------------
@@ -70,7 +74,9 @@ function getUserLocation() {
     });
 }
 
-async function fetchCalendar({ lat, lon }) {
+async function fetchCalendar({ lat, lon }, force = false) {
+    if (tauri) return tauri.core.invoke('get_calendar', { lat, lon, force });
+
     const start = new Date();
     const end = new Date();
     end.setDate(end.getDate() + DAYS_TO_FETCH - 1);
@@ -125,10 +131,10 @@ function buildEvents(data) {
 
 async function load(coords, { force = false } = {}) {
     setError('');
-    let data = force ? null : cachedDays(coords);
+    let data = force || tauri ? null : cachedDays(coords);
     if (!data) {
-        data = await fetchCalendar(coords);
-        localStorage.setItem(STORAGE_DATA, JSON.stringify({ ...coords, days: data }));
+        data = await fetchCalendar(coords, force);
+        if (!tauri) localStorage.setItem(STORAGE_DATA, JSON.stringify({ ...coords, days: data }));
     }
     days = data;
     events = buildEvents(data);
@@ -274,7 +280,14 @@ function tick() {
 els.locate.addEventListener('click', locateAndLoad);
 els.refresh.addEventListener('click', locateAndLoad);
 
-const savedCoords = readJSON(STORAGE_COORDS);
+const savedCoords = readJSON(STORAGE_COORDS) || (tauri && (await tauri.core.invoke('get_location')));
+if (tauri) {
+    // The Rust core refreshed the week in the background: re-render from its cache.
+    tauri.event.listen('times://updated', () => {
+        const coords = readJSON(STORAGE_COORDS) || savedCoords;
+        if (coords) load(coords).catch(console.error);
+    });
+}
 if (savedCoords) {
     load(savedCoords).catch((err) => {
         console.error(err);

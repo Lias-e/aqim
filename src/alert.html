@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>أقم</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    html, body { background: transparent; min-height: 0; height: 100%; overflow: hidden; }
+    .alert {
+      position: absolute;
+      inset: 8px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 12px 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+    .alert__text { flex: 1; min-width: 0; }
+    .alert__label { color: var(--muted); font-size: 13px; }
+    .alert__name { color: var(--accent); font-size: 22px; font-weight: 600; line-height: 1.2; }
+    .alert__time { color: var(--muted); font-size: 14px; margin-inline-start: 6px; font-weight: 400; }
+    .alert .btn { width: auto; padding: 8px 16px; }
+  </style>
+</head>
+<body>
+  <div class="alert" role="alert">
+    <div class="alert__text">
+      <p class="alert__label">حان وقت الأذان</p>
+      <p class="alert__name"><span id="name">—</span><span class="alert__time" id="time"></span></p>
+    </div>
+    <button class="btn" type="button" id="stop">إيقاف</button>
+  </div>
+  <script>
+    const t = window.__TAURI__;
+    document.getElementById('stop').addEventListener('click', () => t?.core.invoke('stop_adhan'));
+    t?.event.listen('alert://show', (e) => {
+      document.getElementById('name').textContent = e.payload.prayer;
+      document.getElementById('time').textContent = e.payload.time;
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="ar">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Aqim overlay</title>
+  <link rel="stylesheet" href="overlay/overlay.css">
+</head>
+<body>
+  <!-- One minaret built from 3 tiers. Stacking: base in front, each upper tier rises out from behind the one below. -->
+  <div class="stage" id="stage" aria-hidden="true">
+    <div class="minaret">
+      <div class="glow"></div>
+      <div class="tier tier--3"><img src="overlay/tier-3.svg" alt=""></div>
+      <div class="tier tier--2"><img src="overlay/tier-2.svg" alt=""></div>
+      <div class="tier tier--1"><img src="overlay/tier-1.svg" alt=""></div>
+    </div>
+  </div>
+
+  <!-- Demo controls: only shown outside Tauri (browser prototype) -->
+  <div class="demo" id="demo" hidden>
+    <button type="button" id="demo-start">Start adhan</button>
+    <button type="button" id="demo-end">End</button>
+    <label>Hold <select id="demo-duration">
+      <option value="6000">6 s</option>
+      <option value="15000" selected>15 s</option>
+      <option value="240000">4 min</option>
+    </select></label>
+    <label><input type="checkbox" id="demo-reduced"> Reduced motion</label>
+  </div>
+
+  <script src="overlay/overlay.js"></script>
+</body>
+</html>

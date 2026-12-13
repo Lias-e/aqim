@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 800" preserveAspectRatio="xMidYMax meet">
+  <!-- Placeholder art, tier 1 (base). All tiers share this 200×800 frame, bottom-aligned.
+       Each tier hides its bottom edge behind the tier below it while rising. -->
+  <rect x="38" y="560" width="124" height="240" fill="#10171a"/>
+  <rect x="32" y="552" width="136" height="14" rx="3" fill="#10171a"/>
+  <path d="M86 800 v-60 a14 14 0 0 1 28 0 v60 z" fill="#d8b45e" opacity="0.5"/>
+  <path d="M60 660 v-26 a7 7 0 0 1 14 0 v26 z M126 660 v-26 a7 7 0 0 1 14 0 v26 z" fill="#d8b45e" opacity="0.35"/>
+</svg>

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 800" preserveAspectRatio="xMidYMax meet">
+  <!-- Placeholder art, tier 2 (shaft with two balconies). Bottom tucks behind tier 1 (y > 552). -->
+  <g fill="#141d20">
+    <rect x="62" y="262" width="76" height="320"/>
+    <polygon points="62,470 138,470 150,452 50,452"/>
+    <rect x="42" y="438" width="116" height="16" rx="3"/>
+    <polygon points="66,290 134,290 146,274 54,274"/>
+    <rect x="46" y="258" width="108" height="16" rx="3"/>
+  </g>
+  <g fill="#d8b45e" opacity="0.5">
+    <path d="M92 540 v-24 a8 8 0 0 1 16 0 v24 z"/>
+    <path d="M93 390 v-22 a7 7 0 0 1 14 0 v22 z"/>
+  </g>
+</svg>
