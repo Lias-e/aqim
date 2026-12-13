@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="dark" />
+    <title>أقم</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="app">
+      <header class="top">
+        <div class="top__brand">
+          <h1 class="top__title">أقم</h1>
+          <p class="top__meta" id="meta">أوقات الصلاة في مدينتك</p>
+        </div>
+        <button class="icon-btn" id="refresh" type="button" aria-label="تحديث الموقع" title="تحديث الموقع" hidden>
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+            <path d="M12 2v3M12 19v3M2 12h3M19 12h3" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none" />
+            <circle cx="12" cy="12" r="6" stroke="currentColor" stroke-width="2" fill="none" />
+            <circle cx="12" cy="12" r="2" fill="currentColor" />
+          </svg>
+        </button>
+      </header>
+
+      <!-- Shown until we have a location -->
+      <section class="card onboard" id="onboard">
+        <p class="onboard__text">
+          نحتاج موقعك لحساب أوقات الصلاة بدقة. لا يُرسل موقعك إلا لخدمة حساب الأوقات.
+        </p>
+        <button class="btn" type="button" id="locate">اسمح بالوصول لموقعك</button>
+        <p class="error" id="error" role="alert" hidden></p>
+      </section>
+
+      <!-- Shown once times are loaded -->
+      <section class="card next" id="next" hidden aria-live="polite">
+        <p class="next__label">الصلاة القادمة</p>
+        <div class="next__row">
+          <h2 class="next__name" id="nextName">—</h2>
+          <span class="next__time" id="nextTime">--:--</span>
+        </div>
+        <p class="next__countdown" id="countdown" dir="ltr">--:--:--</p>
+        <div class="progress" aria-hidden="true"><span class="progress__bar" id="progress"></span></div>
+        <p class="next__hint" id="hint"></p>
+      </section>
+
+      <ol class="list" id="list" hidden></ol>
+
+      <p class="foot" id="foot" hidden></p>
+    </div>
+    <script type="module" src="scripts.js"></script>
+  </body>
+</html>
