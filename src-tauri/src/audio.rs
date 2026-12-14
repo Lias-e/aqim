@@ -71,8 +71,21 @@ impl Audio {
         }
     }
 
+    /// Change the volume of what is playing now (settings slider).
+    pub fn set_volume(&self, volume: f32) {
+        if let Some(s) = self.sink.lock().unwrap().as_ref() {
+            s.set_volume(volume);
+        }
+    }
+
     pub fn stop(&self) {
         self.stop.store(true, Ordering::SeqCst);
         self.stop_sink();
     }
+}
+
+/// Whether rodio can decode `file` (used to reject unsupported files up front).
+pub fn check(file: &std::path::Path) -> Result<(), String> {
+    let f = File::open(file).map_err(|e| e.to_string())?;
+    Decoder::new(BufReader::new(f)).map(|_| ()).map_err(|e| e.to_string())
 }

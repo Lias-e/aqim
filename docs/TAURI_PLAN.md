@@ -99,7 +99,10 @@ While the adhan plays, other media is paused through Windows' system media contr
 
 - Split `scripts.js`: keep rendering; replace `fetch`/`localStorage` with `invoke('get_state')` and `listen('prayer://update')` when `window.__TAURI__` exists, and keep the current web path otherwise, so the page still works in a browser.
 - Countdown can stay in JS (it is only visual); refresh state on `visibilitychange`/window show.
-- New **Settings** view: location (city search), calculation method, per-prayer pre-alert minutes, adhan on/off per prayer, adhan sound, volume, start with Windows, language (fill `locals/ar.json`, `locals/en.json`).
+- **Settings** view (done): language (ar / en / fr, strings in `src/i18n.js` and `src-tauri/src/i18n.rs`), theme (auto / light / dark), location (city search via Open-Meteo geocoding, or device location), calculation method (auto or an aladhan method id), adhan sound (any mp3/wav/ogg/flac from the PC, copied to the app data folder as `adhan-custom.<ext>`), volume, minaret, media pausing, start with Windows. Settings live in Rust (`get_settings` / `set_settings`, `settings://changed`); in a browser they live in localStorage.
+- **Per-prayer alerts** (done): a bell on each row cycles full adhan → notification → silent notification (sunrise: off → notification → silent). Notifications use tauri-plugin-notification.
+- The minaret, the adhan card and the tray popup sit on the taskbar clock's side: bottom-left when the Windows display language is right-to-left (`src-tauri/src/shell.rs`).
+- Still open: pre-alert minutes before a prayer.
 - New `alert.html` for the adhan popup window, same styles.
 
 ## Phase 5: packaging

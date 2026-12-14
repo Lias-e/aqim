@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round">
+  <!-- Door corner plate, drawn for the top-left corner; CSS mirrors it for the
+       other three. Used as a mask, so only its shape matters (colour comes from CSS). -->
+  <!-- outer and inner rails -->
+  <path d="M2.5 2.5 H45 M2.5 2.5 V45" stroke-width="1.8"/>
+  <path d="M6.5 6.5 H38 M6.5 6.5 V38" stroke-width="1"/>
+  <!-- rail terminals -->
+  <circle cx="45.5" cy="2.5" r="1.7" fill="#000" stroke="none"/>
+  <circle cx="2.5" cy="45.5" r="1.7" fill="#000" stroke="none"/>
+  <path d="M38 6.5 l3 -2.2 M38 6.5 l3 2.2 M6.5 38 l-2.2 3 M6.5 38 l2.2 3" stroke-width="1"/>
+  <!-- eight-pointed star (khatam) at the corner -->
+  <g transform="translate(15.5 15.5)" stroke-width="1.3">
+    <rect x="-6" y="-6" width="12" height="12"/>
+    <rect x="-6" y="-6" width="12" height="12" transform="rotate(45)"/>
+    <circle r="2" fill="#000" stroke="none"/>
+  </g>
+  <!-- multi-lobed (polylobed) arch quarter around the star -->
+  <path d="M6.5 31.5 A5 5 0 0 0 16.1 29.6 A5 5 0 0 0 24.2 24.2 A5 5 0 0 0 29.6 16.1 A5 5 0 0 0 31.5 6.5" stroke-width="1.3"/>
+  <!-- beads between the lobes -->
+  <g fill="#000" stroke="none">
+    <circle cx="18.3" cy="35.2" r="1.1"/>
+    <circle cx="28.8" cy="28.8" r="1.1"/>
+    <circle cx="35.2" cy="18.3" r="1.1"/>
+  </g>
+</svg>

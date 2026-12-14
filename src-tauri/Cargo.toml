@@ -1,6 +1,6 @@
 [package]
 name = "aqim"
-version = "0.1.1"
+version = "0.1.2"
 description = "Aqim prayer times"
 edition = "2021"
 rust-version = "1.91"
@@ -21,7 +21,9 @@ serde = { version = "1.0.230", features = ["derive"] }
 serde_json = "1.0.157"
 tauri = { version = "2.12.7", features = ["tray-icon", "image-png"] }
 tauri-plugin-autostart = "2.7.0"
+tauri-plugin-dialog = "2.8.4"
+tauri-plugin-notification = "2.8.1"
 tauri-plugin-single-instance = "2.5.5"
 
 [target.'cfg(windows)'.dependencies]
-windows = { version = "0.62", features = ["Foundation", "Foundation_Collections", "Media_Control"] }
+windows = { version = "0.62", features = ["Foundation", "Foundation_Collections", "Media_Control", "Win32_Globalization"] }

@@ -3,50 +3,148 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="color-scheme" content="dark" />
+    <meta name="color-scheme" content="light" />
     <title>أقم</title>
+    <script>
+      // Language from the last run, before first paint.
+      (function () {
+        var d = document.documentElement, l = localStorage.getItem('aqim:lang');
+        if (l) { d.lang = l; d.dir = l === 'ar' ? 'rtl' : 'ltr'; }
+      })();
+    </script>
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
     <div class="app">
+      <!-- Brass corner plates, like on a carved wooden door. Icons: Lucide (lucide.dev, ISC licence). -->
+      <div class="corners" aria-hidden="true"><span class="corner corner--tl"></span><span class="corner corner--tr"></span><span class="corner corner--bl"></span><span class="corner corner--br"></span></div>
+
       <header class="top">
         <div class="top__brand">
-          <h1 class="top__title">أقم</h1>
-          <p class="top__meta" id="meta">أوقات الصلاة في مدينتك</p>
+          <h1 class="top__title" data-i18n="app">أقم</h1>
+          <p class="top__meta" id="metaDate"></p>
+          <p class="top__meta" id="metaHijri" data-i18n="tagline">أوقات الصلاة في مدينتك</p>
         </div>
-        <button class="icon-btn" id="refresh" type="button" aria-label="تحديث الموقع" title="تحديث الموقع" hidden>
-          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
-            <path d="M12 2v3M12 19v3M2 12h3M19 12h3" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none" />
-            <circle cx="12" cy="12" r="6" stroke="currentColor" stroke-width="2" fill="none" />
-            <circle cx="12" cy="12" r="2" fill="currentColor" />
-          </svg>
-        </button>
+        <div class="top__actions">
+          <button class="icon-btn" id="openLocation" type="button" data-i18n-title="location">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0" /><circle cx="12" cy="10" r="3" /></svg>
+          </button>
+          <button class="icon-btn" id="openSettings" type="button" data-i18n-title="settings">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915" /><circle cx="12" cy="12" r="3" /></svg>
+          </button>
+        </div>
       </header>
 
-      <!-- Shown until we have a location -->
-      <section class="card onboard" id="onboard">
-        <p class="onboard__text">
-          نحتاج موقعك لحساب أوقات الصلاة بدقة. لا يُرسل موقعك إلا لخدمة حساب الأوقات.
-        </p>
-        <button class="btn" type="button" id="locate">اسمح بالوصول لموقعك</button>
-        <p class="error" id="error" role="alert" hidden></p>
-      </section>
+      <!-- ===================== Main view ===================== -->
+      <main class="view" id="mainView">
+        <!-- Shown until we have a location -->
+        <section class="card onboard" id="onboard">
+          <div class="corners" aria-hidden="true"><span class="corner corner--tl"></span><span class="corner corner--tr"></span><span class="corner corner--bl"></span><span class="corner corner--br"></span></div>
+          <p class="onboard__text" data-i18n="onboard"></p>
+          <button class="btn" type="button" id="locate" data-i18n="useGps"></button>
+          <button class="btn btn--ghost" type="button" id="chooseCity" data-i18n="chooseCity"></button>
+          <p class="error" id="error" role="alert" hidden></p>
+        </section>
 
-      <!-- Shown once times are loaded -->
-      <section class="card next" id="next" hidden aria-live="polite">
-        <p class="next__label">الصلاة القادمة</p>
-        <div class="next__row">
-          <h2 class="next__name" id="nextName">—</h2>
-          <span class="next__time" id="nextTime">--:--</span>
+        <!-- Shown once times are loaded -->
+        <section class="card next" id="next" hidden aria-live="polite">
+          <div class="corners" aria-hidden="true"><span class="corner corner--tl"></span><span class="corner corner--tr"></span><span class="corner corner--bl"></span><span class="corner corner--br"></span></div>
+          <div class="next__text">
+            <p class="next__label" data-i18n="next"></p>
+            <h2 class="next__name" id="nextName">—</h2>
+            <span class="next__time" id="nextTime">--:--</span>
+            <p class="next__hint" id="hint"></p>
+          </div>
+          <!-- Stopwatch: the ring fills as the time between two prayers runs out -->
+          <div class="watch" id="watch">
+            <svg class="watch__face" viewBox="0 0 120 134" aria-hidden="true">
+              <rect class="watch__metal" x="51" y="1" width="18" height="8" rx="2.5" />
+              <rect class="watch__metal" x="56.5" y="8" width="7" height="8" />
+              <rect class="watch__metal watch__pusher" x="56" y="10" width="8" height="9" rx="2" transform="rotate(42 60 74)" />
+              <circle class="watch__case" cx="60" cy="74" r="57" />
+              <g id="watchTicks"></g>
+              <circle class="watch__track" cx="60" cy="74" r="44" />
+              <circle class="watch__arc" id="watchArc" cx="60" cy="74" r="44" pathLength="1" transform="rotate(-90 60 74)" />
+              <g id="watchHand"><circle class="watch__tip" cx="60" cy="30" r="4.2" /></g>
+            </svg>
+            <p class="watch__time" id="countdown" dir="ltr">--:--:--</p>
+          </div>
+        </section>
+
+        <ol class="list" id="list" hidden></ol>
+
+        <p class="foot" id="foot" hidden></p>
+      </main>
+
+      <!-- ===================== Location ===================== -->
+      <section class="view panel" id="locationView" hidden>
+        <div class="panel__head">
+          <button class="icon-btn back" type="button" data-back data-i18n-title="back">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>
+          </button>
+          <h2 class="panel__title" data-i18n="location"></h2>
         </div>
-        <p class="next__countdown" id="countdown" dir="ltr">--:--:--</p>
-        <div class="progress" aria-hidden="true"><span class="progress__bar" id="progress"></span></div>
-        <p class="next__hint" id="hint"></p>
+        <input class="field" id="citySearch" type="search" autocomplete="off" spellcheck="false" data-i18n-placeholder="searchCity" />
+        <ul class="results" id="cityResults"></ul>
+        <p class="panel__note" id="cityStatus" hidden></p>
+        <button class="btn btn--ghost" type="button" id="gpsFromPanel" data-i18n="useGps"></button>
+        <p class="error" id="locationError" role="alert" hidden></p>
       </section>
 
-      <ol class="list" id="list" hidden></ol>
+      <!-- ===================== Settings ===================== -->
+      <section class="view panel" id="settingsView" hidden>
+        <div class="panel__head">
+          <button class="icon-btn back" type="button" data-back data-i18n-title="back">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>
+          </button>
+          <h2 class="panel__title" data-i18n="settings"></h2>
+        </div>
 
-      <p class="foot" id="foot" hidden></p>
+        <div class="group">
+          <p class="group__label" data-i18n="language"></p>
+          <div class="seg" id="langSeg"></div>
+        </div>
+
+        <div class="group">
+          <p class="group__label" data-i18n="location"></p>
+          <div class="line">
+            <span class="line__value" id="setCity"></span>
+            <button class="link" type="button" id="setCityChange" data-i18n="change"></button>
+          </div>
+        </div>
+
+        <div class="group">
+          <label class="group__label" for="methodSelect" data-i18n="method"></label>
+          <select class="field" id="methodSelect"></select>
+        </div>
+
+        <div class="group" data-desktop>
+          <p class="group__label" data-i18n="adhanSound"></p>
+          <div class="line">
+            <span class="line__value" id="soundName"></span>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn--small" type="button" id="soundPick" data-i18n="chooseFile"></button>
+            <button class="btn btn--small btn--ghost" type="button" id="soundPlay" data-i18n="play"></button>
+            <button class="btn btn--small btn--ghost" type="button" id="soundReset" data-i18n="remove"></button>
+          </div>
+          <p class="error" id="soundError" hidden></p>
+          <label class="slider">
+            <span data-i18n="volume"></span>
+            <input type="range" id="volume" min="0" max="100" step="1" />
+          </label>
+        </div>
+
+        <div class="group" data-desktop>
+          <p class="group__label" data-i18n="alerts"></p>
+          <label class="switch"><span data-i18n="overlay"></span><input type="checkbox" id="optOverlay" /></label>
+          <label class="switch"><span data-i18n="pauseMedia"></span><input type="checkbox" id="optPause" /></label>
+          <label class="switch"><span data-i18n="autostart"></span><input type="checkbox" id="optAutostart" /></label>
+          <p class="panel__note" data-i18n="modeHint"></p>
+        </div>
+
+        <p class="panel__note" id="desktopOnly" data-i18n="desktopOnly" hidden></p>
+      </section>
     </div>
     <script type="module" src="scripts.js"></script>
   </body>

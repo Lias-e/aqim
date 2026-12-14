@@ -9,20 +9,23 @@ use std::path::Path;
 
 pub const DAYS_TO_FETCH: i64 = 7;
 
-/// (aladhan key, Arabic name, is a prayer with an adhan)
-pub const PRAYERS: [(&str, &str, bool); 6] = [
-    ("Fajr", "الفجر", true),
-    ("Sunrise", "الشروق", false),
-    ("Dhuhr", "الظهر", true),
-    ("Asr", "العصر", true),
-    ("Maghrib", "المغرب", true),
-    ("Isha", "العشاء", true),
+/// (aladhan key, is a prayer with an adhan)
+pub const PRAYERS: [(&str, bool); 6] = [
+    ("Fajr", true),
+    ("Sunrise", false),
+    ("Dhuhr", true),
+    ("Asr", true),
+    ("Maghrib", true),
+    ("Isha", true),
 ];
 
 #[derive(Clone, Serialize, Deserialize)]
 pub struct Cache {
     pub lat: f64,
     pub lon: f64,
+    /// aladhan calculation method id; None = aladhan picks the nearest authority.
+    #[serde(default)]
+    pub method: Option<u8>,
     /// Raw aladhan day objects, same shape the web UI renders.
     pub days: Vec<Value>,
 }
@@ -30,7 +33,6 @@ pub struct Cache {
 #[derive(Clone, Debug)]
 pub struct Event {
     pub key: &'static str,
-    pub name: &'static str,
     pub adhan: bool,
     pub at: DateTime<Utc>,
     /// "DD-MM-YYYY" in the location's calendar
@@ -49,14 +51,17 @@ fn api_date(d: NaiveDate) -> String {
     d.format("%d-%m-%Y").to_string()
 }
 
-pub fn fetch(lat: f64, lon: f64) -> Result<Vec<Value>, String> {
+pub fn fetch(lat: f64, lon: f64, method: Option<u8>) -> Result<Vec<Value>, String> {
     let start = Local::now().date_naive();
     let end = start + Duration::days(DAYS_TO_FETCH - 1);
-    let url = format!(
+    let mut url = format!(
         "https://api.aladhan.com/v1/calendar/from/{}/to/{}?latitude={lat}&longitude={lon}&shafaq=general&calendarMethod=UAQ",
         api_date(start),
         api_date(end)
     );
+    if let Some(m) = method {
+        url.push_str(&format!("&method={m}"));
+    }
     let client = reqwest::blocking::Client::builder()
         .user_agent("Aqim desktop")
         .timeout(std::time::Duration::from_secs(20))
@@ -91,9 +96,9 @@ fn day_key(d: &Value) -> Option<&str> {
     d["date"]["gregorian"]["date"].as_str()
 }
 
-/// Usable while it is for these coordinates and still holds today and tomorrow.
-pub fn cache_is_fresh(cache: &Cache, lat: f64, lon: f64) -> bool {
-    if cache.lat != lat || cache.lon != lon {
+/// Usable while it is for these coordinates and method and still holds today and tomorrow.
+pub fn cache_is_fresh(cache: &Cache, lat: f64, lon: f64, method: Option<u8>) -> bool {
+    if cache.lat != lat || cache.lon != lon || cache.method != method {
         return false;
     }
     let today = Local::now().date_naive();
@@ -113,7 +118,7 @@ pub fn events(days: &[Value]) -> Vec<Event> {
         let Some(date) = day_key(d) else { continue };
         let Ok(nd) = NaiveDate::parse_from_str(date, "%d-%m-%Y") else { continue };
         let tz: Option<Tz> = d["meta"]["timezone"].as_str().and_then(|s| s.parse().ok());
-        for (key, name, adhan) in PRAYERS {
+        for (key, adhan) in PRAYERS {
             // "05:12 (CET)" → "05:12"
             let Some(raw) = d["timings"][key].as_str() else { continue };
             let hm = raw.split_whitespace().next().unwrap_or("");
@@ -124,7 +129,7 @@ pub fn events(days: &[Value]) -> Vec<Event> {
                 None => to_utc(&Local, ndt),
             };
             if let Some(at) = at {
-                out.push(Event { key, name, adhan, at, day: date.to_string(), time: hm.to_string() });
+                out.push(Event { key, adhan, at, day: date.to_string(), time: hm.to_string() });
             }
         }
     }
