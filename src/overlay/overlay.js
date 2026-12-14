@@ -35,13 +35,48 @@
     tiers.forEach((t) => { t.style.visibility = 'hidden'; t.style.opacity = ''; });
   }
 
-  function start({ prayer = '', durationMs = 0 } = {}) {
+  // ---------- Minaret variants (overlay/minarets/variants.js) ----------
+  const minaret = stage.querySelector('.minaret');
+  const imgs = tiers.map((t) => t.querySelector('img'));
+  const variants = window.AQIM_MINARETS || [];
+  const tierSrc = (v, n) => `overlay/minarets/${v.name}/tier-${n}.png`;
+  let lastVariant = null;
+
+  // Preload every variant so the chosen one is ready when the adhan starts.
+  variants.forEach((v) => [1, 2, 3].forEach((n) => { new Image().src = tierSrc(v, n); }));
+
+  /** The named variant, else a random one that differs from the last shown. */
+  function pickVariant(name) {
+    const named = variants.find((v) => v.name === name);
+    if (named) return named;
+    const pool = variants.length > 1 ? variants.filter((v) => v.name !== lastVariant) : variants;
+    return pool[Math.floor(Math.random() * pool.length)];
+  }
+
+  function applyVariant(v) {
+    lastVariant = v.name;
+    stage.dataset.variant = v.name;
+    minaret.style.aspectRatio = `${v.width} / ${v.height}`;
+    v.from.forEach((f, i) => minaret.style.setProperty(`--from-${i + 1}`, `${f}%`));
+    imgs.forEach((img, i) => { img.src = tierSrc(v, i + 1); });
+    return Promise.all(imgs.map((img) => img.decode().catch(() => {})));
+  }
+
+  function start({ prayer = '', durationMs = 0, variant = '' } = {}) {
     reset();
     const id = ++run;
+    stage.className = 'stage';
+    state = 'in';
+    const v = pickVariant(variant);
+    (v ? applyVariant(v) : Promise.resolve()).then(() => {
+      if (id === run) rise(id, prayer, durationMs);
+    });
+  }
+
+  function rise(id, prayer, durationMs) {
     const r = reduced();
     stage.className = 'stage is-active' + (r ? ' is-reduced' : '');
     stage.dataset.prayer = prayer;
-    state = 'in';
 
     const steps = r
       ? [{ delay: 0, duration: 600 }, { delay: 300, duration: 600 }, { delay: 600, duration: 600 }]
@@ -130,8 +165,13 @@
   const demo = document.getElementById('demo');
   demo.hidden = false;
   const $ = (id) => document.getElementById(id);
+  variants.forEach((v) => $('demo-variant').add(new Option(v.name, v.name)));
   $('demo-start').addEventListener('click', () =>
-    start({ prayer: 'isha', durationMs: Number($('demo-duration').value) })
+    start({
+      prayer: 'isha',
+      durationMs: Number($('demo-duration').value),
+      variant: $('demo-variant').value,
+    })
   );
   $('demo-end').addEventListener('click', end);
   $('demo-reduced').addEventListener('change', (e) => { forceReduced = e.target.checked; });

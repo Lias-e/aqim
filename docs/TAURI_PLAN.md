@@ -78,7 +78,16 @@ loop:
 
 **Status: implemented** in `src-tauri/src/lib.rs` (MVP of phases 0–3 + this overlay). Run with `npm run dev`; `AQIM_TEST_ADHAN=5` fires a test adhan 5 s after launch.
 
-When the adhan starts, one minaret (no background) grows from the taskbar in 3 tiers (base, shaft, top), each sliding up out of the one below, breathes while the adhan plays, and folds back down (top first) when it ends. Page: `src/overlay.html` + `src/overlay/` (art: `tier-{1,2,3}.png` + `tiers.css`, generated from `art/minaret.webp` by `python tools/split_minaret.py art/minaret.webp --cuts 394 671`; the cuts are the rows where each balcony railing starts). Open it in a browser for the demo controls.
+When the adhan starts, one minaret (no background) grows from the taskbar in 3 tiers (base, shaft, top), each sliding up out of the one below, breathes while the adhan plays, and folds back down (top first) when it ends. Page: `src/overlay.html` + `src/overlay/`. Each adhan shows a random minaret variant from `src/overlay/minarets/<name>/` (never the same one twice in a row), generated from `art/` by `tools/split_minaret.py`:
+
+```
+python tools/split_minaret.py art/moroccan.webp --name moroccan --cuts 322 529
+python tools/split_minaret.py art/mamluk.png   --name mamluk   --cuts 395 670
+```
+
+The cuts are the image rows where each balcony/parapet starts. Open the page in a browser for the demo controls (incl. a variant picker).
+
+While the adhan plays, other media is paused through Windows' system media controls (browsers, Spotify, most players) and only what was paused is resumed afterwards (`media.rs`, tray toggle "إيقاف الوسائط أثناء الأذان").
 
 - `overlay.rs`: on `Adhan`, create window `overlay` (`overlay.html`) at runtime: `transparent`, no decorations, no shadow, always on top, skip taskbar, not focusable (never steals focus), full width × ~60% of the primary monitor **work area**, anchored to its bottom; then `set_ignore_cursor_events(true)` so it is click-through.
 - Events to the page: `overlay://start { prayer, durationMs }`, `overlay://end` (audio finished or Stop pressed), optional `overlay://cursor { x }` (x in −1..1 from `cursor_position()` ~20×/s, since a click-through window gets no mouse events).

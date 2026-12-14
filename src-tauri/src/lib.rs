@@ -1,4 +1,5 @@
 mod audio;
+mod media;
 mod times;
 
 use serde::{Deserialize, Serialize};
@@ -30,13 +31,15 @@ struct Settings {
     lat: Option<f64>,
     lon: Option<f64>,
     overlay: bool,
+    /// Pause other media (browser, Spotify…) while the adhan plays.
+    pause_media: bool,
     volume: f32,
     autostart_initialized: bool,
 }
 
 impl Default for Settings {
     fn default() -> Self {
-        Self { lat: None, lon: None, overlay: true, volume: 1.0, autostart_initialized: false }
+        Self { lat: None, lon: None, overlay: true, pause_media: true, volume: 1.0, autostart_initialized: false }
     }
 }
 
@@ -52,6 +55,7 @@ struct AppState {
     cache: Mutex<Option<times::Cache>>,
     fired: Mutex<HashSet<String>>,
     audio: audio::Audio,
+    media: media::Media,
     tray: Mutex<Option<Tray>>,
     main_hidden_at: Mutex<Option<Instant>>,
 }
@@ -242,10 +246,14 @@ fn adhan_file(app: &AppHandle) -> Option<PathBuf> {
 
 fn start_adhan(app: &AppHandle, name: &str, time: &str) {
     let state = app.state::<AppState>();
-    let (overlay_on, volume) = {
+    let (overlay_on, pause_media, volume) = {
         let s = state.settings.lock().unwrap();
-        (s.overlay, s.volume)
+        (s.overlay, s.pause_media, s.volume)
     };
+    if pause_media {
+        let handle = app.clone();
+        std::thread::spawn(move || handle.state::<AppState>().media.pause_playing());
+    }
 
     layout_adhan_windows(app);
     let payload = json!({ "prayer": name, "time": time, "durationMs": 0 });
@@ -269,6 +277,8 @@ fn start_adhan(app: &AppHandle, name: &str, time: &str) {
 /// Audio finished or was stopped: let the minaret fold away, drop the alert card.
 fn end_adhan(app: &AppHandle) {
     let _ = app.emit_to("overlay", "overlay://end", ());
+    let handle = app.clone();
+    std::thread::spawn(move || handle.state::<AppState>().media.resume_paused());
     if let Some(w) = app.get_webview_window("alert") {
         let _ = w.hide();
     }
@@ -390,6 +400,9 @@ fn build_tray(app: &AppHandle) -> tauri::Result<()> {
     let mute_next = CheckMenuItem::with_id(app, "mute_next", "كتم الأذان القادم", true, false, None::<&str>)?;
     let overlay_on = app.state::<AppState>().settings.lock().unwrap().overlay;
     let overlay = CheckMenuItem::with_id(app, "overlay", "إظهار المئذنة", true, overlay_on, None::<&str>)?;
+    let pause_on = app.state::<AppState>().settings.lock().unwrap().pause_media;
+    let pause_media =
+        CheckMenuItem::with_id(app, "pause_media", "إيقاف الوسائط أثناء الأذان", true, pause_on, None::<&str>)?;
     let autostart_on = app.autolaunch().is_enabled().unwrap_or(false);
     let autostart = CheckMenuItem::with_id(app, "autostart", "التشغيل مع ويندوز", true, autostart_on, None::<&str>)?;
     let quit = MenuItem::with_id(app, "quit", "خروج", true, None::<&str>)?;
@@ -397,7 +410,7 @@ fn build_tray(app: &AppHandle) -> tauri::Result<()> {
 
     let menu = Menu::with_items(
         app,
-        &[&header, &sep()?, &show, &test, &stop, &sep()?, &mute_next, &overlay, &autostart, &sep()?, &quit],
+        &[&header, &sep()?, &show, &test, &stop, &sep()?, &mute_next, &overlay, &pause_media, &autostart, &sep()?, &quit],
     )?;
 
     TrayIconBuilder::with_id(TRAY_ID)
@@ -418,6 +431,13 @@ fn build_tray(app: &AppHandle) -> tauri::Result<()> {
                     }
                     state.save_settings();
                 }
+                "pause_media" => {
+                    {
+                        let mut s = state.settings.lock().unwrap();
+                        s.pause_media = !s.pause_media;
+                    }
+                    state.save_settings();
+                }
                 "autostart" => {
                     let al = app.autolaunch();
                     let _ = if al.is_enabled().unwrap_or(false) { al.disable() } else { al.enable() };
@@ -427,6 +447,7 @@ fn build_tray(app: &AppHandle) -> tauri::Result<()> {
                 }
                 "quit" => {
                     state.audio.stop();
+                    state.media.resume_paused();
                     app.exit(0);
                 }
                 _ => {}
@@ -475,6 +496,7 @@ pub fn run() {
                 cache: Mutex::new(cache),
                 fired: Mutex::new(HashSet::new()),
                 audio: audio::Audio::default(),
+                media: media::Media::default(),
                 tray: Mutex::new(None),
                 main_hidden_at: Mutex::new(None),
             });
